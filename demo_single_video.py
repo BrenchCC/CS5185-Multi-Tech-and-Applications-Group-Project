@@ -19,7 +19,7 @@ from dotenv import load_dotenv
 
 sys.path.append(os.getcwd())
 
-from utils.ark_llm_call import call_llm_on_volcengine
+from submission.utils.ark_llm_call import call_llm_on_volcengine
 
 logger = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parent

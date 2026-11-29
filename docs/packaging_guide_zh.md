@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | 程序入口与依赖 | `main.py`、`requirements.txt` | 启动 CLI、终端界面和安装依赖 |
 | 编码系统 | `adaptive_encoding/*.py` | 编码、特征测量、评价、规则决策和界面 |
-| 模型响应处理 | `utils/__init__.py`、`utils/json_extract.py` | 解析模型返回的 JSON |
+| 模型调用与响应处理 | `utils/__init__.py`、`utils/ark_llm_call.py`、`utils/json_extract.py` | 保留 Ark 调用工具并解析模型返回的 JSON |
 | 模型提示词 | `prompts/encoding_decision_zh.md` | Ark 决策及运行时源码快照 |
 | 完整实验入口 | `experiments/full_exps/run.py` | 执行提交说明中的全量实验命令 |
 | 实验配置 | `experiments/full_exps/policy.json`、`matrix.csv` | 提供冻结规则和 72 项实验清单 |
@@ -29,7 +29,7 @@ cd submission
 zip -q ../CS5185_submission.zip \
   main.py requirements.txt LICENSE \
   adaptive_encoding/*.py \
-  utils/__init__.py utils/json_extract.py \
+  utils/__init__.py utils/ark_llm_call.py utils/json_extract.py \
   prompts/encoding_decision_zh.md \
   experiments/full_exps/run.py \
   experiments/full_exps/policy.json experiments/full_exps/matrix.csv \
