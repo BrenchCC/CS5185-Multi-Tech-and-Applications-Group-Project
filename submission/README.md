@@ -2,6 +2,11 @@
 
 This project encodes a complete course video as an H.264 MP4 under a file-size limit of 5% or 2% of the original. The example below uses the supplied frozen rule and runs locally without API credentials. Run every command from the **project root**, the directory containing `main.py` and `requirements.txt`.
 
+## Project reports
+
+- [Project report](reports/project_report/project_report.pdf): system design, encoding strategy, evaluation, results, and limitations.
+- [Experiment report](reports/exp_report/experiment_report.pdf): the 72-task comparison, video examples, and measured results.
+
 ## 1. Set up the environment
 
 The following versions were recorded on the local machine on 27 November 2026. Python package versions were read from the active project environment. The libx264 revision comes from the FourPeople encoding log.

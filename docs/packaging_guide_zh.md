@@ -1,6 +1,6 @@
 # 课程提交打包指南
 
-本指南生成一个不含 PPT 的提交包，包含可运行代码、英文提交说明和项目与实验报告。压缩包保留项目相对路径，解压后从项目根目录按照 `docs/submission/README.md` 操作。
+本指南说明如何将 `submission/` 中整理好的副本打包。提交包不含 PPT，包含代码、英文提交说明和项目与实验报告。压缩包保留项目相对路径，解压后按照根目录的 `README.md` 操作。
 
 ## 一、打包内容
 
@@ -14,7 +14,7 @@
 | 实验配置 | `experiments/full_exps/policy.json`、`matrix.csv` | 提供冻结规则和 72 项实验清单 |
 | 数据集元数据 | `CS5185_Project_Video_Dataset/metadata/*.json` | 检查 12 个原视频的信息和哈希 |
 | 代码许可 | `LICENSE` | 项目代码许可 |
-| 提交说明 | `docs/submission/README.md` | 安装、输入约束、运行命令和结果检查 |
+| 提交说明 | `README.md` | 安装、输入约束、运行命令和结果检查 |
 | 项目报告 | `reports/project_report/project_report.pdf` | 英文项目报告 |
 | 实验报告 | `reports/exp_report/experiment_report.pdf` | 英文实验报告 |
 
@@ -22,10 +22,11 @@
 
 ## 二、创建压缩包
 
-在仓库根目录执行以下命令。命令只列入第一节中的文件，不会将本指南自身、PPT、密钥或运行缓存放进压缩包。
+在仓库根目录执行以下命令，从 `submission/` 中列入第一节的文件。打包前应核对副本与当前项目版本是否一致。
 
 ```bash
-zip -q CS5185_submission.zip \
+cd submission
+zip -q ../CS5185_submission.zip \
   main.py requirements.txt LICENSE \
   adaptive_encoding/*.py \
   utils/__init__.py utils/json_extract.py \
@@ -33,7 +34,7 @@ zip -q CS5185_submission.zip \
   experiments/full_exps/run.py \
   experiments/full_exps/policy.json experiments/full_exps/matrix.csv \
   CS5185_Project_Video_Dataset/metadata/*.json \
-  docs/submission/README.md \
+  README.md \
   reports/project_report/project_report.pdf \
   reports/exp_report/experiment_report.pdf
 ```
@@ -49,6 +50,6 @@ Python 依赖通过提交说明中的 `pip install -r requirements.txt` 安装�
 ## 四、提交前检查
 
 1. 使用 `unzip -l CS5185_submission.zip` 核对文件清单，确认两份英文 PDF、英文提交说明、策略与矩阵均在包内，且没有 `.env`、PPT、缓存和 `runs/`。
-2. 将压缩包解压到新的空目录，确认 `docs/submission/README.md` 中的相对路径存在。
+2. 将压缩包解压到新的空目录，确认 `README.md` 中的相对路径存在。
 3. 在解压目录安装依赖，补齐课程原视频后，按提交说明运行 `python main.py check`，再执行单视频示例。完整 72 项实验耗时较长，应按实际需要运行。
 4. 单独确认课程要求的可播放解码视频及展示材料如何提交。本压缩包中的报告包含实验结果和代表画面，但不包含可播放的编码输出。
