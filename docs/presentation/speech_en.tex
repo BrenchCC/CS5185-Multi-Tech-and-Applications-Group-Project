@@ -1,0 +1,30 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{fancyhdr}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{CS5185 Presentation Script}\fancyhead[R]{About 5 minutes}\fancyfoot[C]{\thepage}
+\begin{document}
+\begin{center}{\LARGE Content-Adaptive Video Encoding}\\[4pt] English script · 11 slides\end{center}
+\section*{Slide 1 | Introduction (0:00--0:20)}
+Hello everyone. Our project encodes complete, playable H.264 videos under strict file-size limits. I will show how the system selects parameters, corrects an oversized output, and compares with fixed-parameter baselines.
+\section*{Slide 2 | Experiment design (0:20--0:44)}
+We tested 12 videos at limits of five and two percent of their original size. We compared fixed medium, fixed slow, and a frozen content-adaptive rule: 72 configurations in total. All groups used the same source, budget, and acceptance checks, while preserving the full frame sequence, resolution, and frame rate. The rule was calibrated on six development videos before held-out evaluation.
+\section*{Slide 3 | The system loop (0:44--1:14)}
+The system measures frame differences and edge density, then selects an x264 preset and adaptive quantization mode, or AQ. The program controls bitrate and runs two-pass encoding with FFmpeg and libx264. It checks actual file size and decoded integrity. If the output is too large, it lowers the bitrate and re-encodes from the source, for up to three attempts. It stops at the first valid output. Two-pass encoding analyzes before encoding; the preset affects search complexity, while AQ changes quantization across regions.
+\section*{Slide 4 | From features to a decision (1:14--1:46)}
+Consider ShakeNDry, a held-out video. The upper plot shows differences between adjacent grayscale frames; the lower plot shows edge density. These features are measured on downscaled frames. Its mean edge density is 0.183712, above the calibrated threshold of 0.10101047. The rule therefore selects AQ 1, while the preset remains medium. This threshold comes from our development set; it is not a universal theoretical boundary.
+\section*{Slide 5 | Size feedback (1:46--2:26)}
+At the five-percent limit, the cap was 2,059,164 bytes. The first encode produced 2,166,274 bytes, exceeding the cap by 107,110 bytes. The program used the ratio of allowed to actual bytes, with a two-percent safety margin, to reduce the target bitrate by about 6.85 percent. A second encode, still using medium and AQ 1, produced 2,027,761 bytes and preserved all 75 frames. Y-PSNR fell from 40.454 to 40.203 decibels. This is the measured quality cost in this attempt; the feedback changed bitrate, not the parameter choice based on quality.
+\newpage
+\section*{Slide 6 | Observable changes (2:26--2:55)}
+Here we compare the same frame from the source and the two accepted outputs. At two percent, fine fur and nearby droplets are harder to distinguish. Both outputs used medium and AQ 1, so this illustrates the effect of tightening the budget. Full-sequence Y-PSNR fell from 40.203 to 36.817 decibels, and Y-MS-SSIM from 0.993302 to 0.982395. One frame cannot replace full-video metrics or subjective evaluation.
+\section*{Slide 7 | Baselines and adaptive results (2:55--3:31)}
+All 72 local configurations passed size and integrity checks: 55 on the first attempt and 17 on the second. Each strategy covered 24 matched video-and-budget pairs. The rule averaged 38.537 decibels in Y-PSNR, about 0.055 above fixed medium, with a small increase in mean MS-SSIM as well. Fixed slow averaged 9.10 seconds of encoding, compared with 6.21 for the rule. Times include both passes and retries and are single measurements. On ShakeNDry, the rule and fixed medium produced identical outputs, so this case does not show a quality gain from adaptation.
+\section*{Slide 8 | A separate Ark case (3:31--4:07)}
+In a separate Stockholm case at two percent, the rule selected medium and AQ 1 because of the high mean edge density. Ark received only numeric summaries and selected medium and AQ 2; the program validated the response before encoding. Both used the same initial bitrate and passed on the first attempt, with output sizes only 986 bytes apart. Compared with the rule, Ark's PSNR was about 0.092 decibels lower, while MS-SSIM was about 0.000067 higher. The metrics move in different directions, so we cannot claim an overall quality improvement. The model request took another 10.75 seconds. This single case is separate from the 72 local configurations.
+\section*{Slide 9 | Team (4:07--4:34)}
+Baizheng Chen worked on architecture and strategy; Baiqing Wu on rate control and encoding; Haoyang Zhu on feature and quality analysis; and Hao Chen on the interface and experiments. We worked together on integration and reporting.
+\section*{Slides 10--11 | Conclusion (4:34--5:00)}
+The closed loop met every size limit in our dataset. For the rule, reducing the budget from five to two percent lowered mean PSNR by about 2.503 decibels, while its gain over fixed medium was only 0.055 decibels. The evidence is limited to short clips, a small parameter set, and single timing measurements. Objective metrics and selected frames cannot replace subjective viewing. Thank you.
+\end{document}
