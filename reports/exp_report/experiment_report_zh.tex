@@ -15,6 +15,8 @@
 同视频、同预算的三组使用相同原片、目标上限、初始码率、FFmpeg/libx264 双遍流程、两线程、输出格式、最多三次尝试及完整性与画质评价。两遍合计一次尝试。完整 MP4 包含封装开销；首轮码率为 $\lfloor0.98\cdot8B/T\rfloor$，若超限则按 $\max(1,\min(r-1,\lfloor0.98rB/A\rfloor))$ 修正，$B$ 和 $A$ 分别为预算与实际字节数。评价使用原分辨率亮度平面：Y-PSNR 基于全片像素误差，五尺度 Y-MS-SSIM 逐帧计算后取均值。编码时间包含所有尝试的双遍时间。
 \section{十二条视频的特征与决策}
 帧差是在 $320\times180$ 灰度帧上计算的相邻帧平均绝对差除以 255，边缘密度使用 Canny 100/200。冻结规则统一选择 medium，平均边缘密度不超过 0.10101047 选择 AQ 2，否则选择 AQ 1。以下表格中的 Xiph 和 UVG 标明原始来源，并列出全片均值、规则输出的两档 PSNR（dB）及编码尝试次数；特征描述像素变化和边缘，不直接代表语义运动。
+
+四种 preset/AQ 候选在六条开发视频的两档预算下实测，再通过有限规则搜索选择可解释的策略。preset 影响搜索开销，AQ 影响量化分配；码率公式与实测文件反馈则单独控制大小。可选 LLM 根据数值摘要选择相同有限参数，其案例独立于 72 项本地对照。
 \begin{center}\small\begin{tabular}{llrrrrrr}\toprule
 ID & 视频（来源） & 帧差 & 边缘 & AQ & 5\% PSNR & 2\% PSNR & 次数(5/2)\\\midrule
 01 & FourPeople (Xiph) & 0.007101 & 0.140874 & 1 & 43.039 & 41.606 & 1/1 \\
@@ -121,7 +123,7 @@ Jockey 为 UVG 片段，150 帧、5 秒，原文件 71,100,729 字节。帧差�
 
 \textbf{Jockey 的 Ark 决策案例。} 对同一视频设置 2\% 预算后，程序发送帧差均值/P90 0.077560/0.114585、边缘均值/P90 0.072796/0.111488、bpp 0.080647、预算和初始码率；不发送视频。模型 deepseek-v4-1-flash-economy-261017 返回 medium/AQ 2 和选参理由。程序校验唯一 JSON 与参数后构造 FFmpeg 调用，两遍均返回码 0，分别耗时 2.342 和 2.513 秒。输出 1,417,781 字节、全片 150 帧对齐通过，Y-PSNR 为 39.891 dB，Y-MS-SSIM 为 0.986503；该次请求耗时 5.025 秒，使用输入 923、输出 306 token。输出与首批规则输出逐字节一致。该案例展示从调用到验收的完整流程，不能估计模型总体表现或证明相对规则的画质收益。
 \subsection{ShakeNDry：超限后码率反馈}
-ShakeNDry 为 UVG 视频，75 帧、2.5 秒。边缘均值 0.183712 超过阈值，因此规则选择 medium/AQ 1。2\% 上限为 823,665 字节：首轮以 2,583,013 bit/s 输出 921,911 字节；第二轮降至 2,261,592 bit/s，输出 811,790 字节。规则与 M 两档输出均逐字节一致，2\% 的 Y-PSNR/MS-SSIM 为 36.817/0.982395；slow 为 36.735/0.982057。
+ShakeNDry 为 UVG 视频，75 帧、2.5 秒。边缘均值 0.183712 超过阈值，因此规则选择 medium/AQ 1。2\% 上限为 823,665 字节：首轮以 2,583,013 bit/s 输出 921,911 字节，超限 98,246 字节；程序根据实测大小将第二轮码率降至 2,261,592 bit/s，输出 811,790 字节，余量 11,875 字节。两轮参数均为 medium/AQ 1，Y-PSNR 从 37.256 降至 36.817 dB，Y-MS-SSIM 从 0.984367 降至 0.982395；首轮画质较高但文件超限，不能交付。规则与 M 两档输出均逐字节一致，2\% 的 Y-PSNR/MS-SSIM 为 36.817/0.982395；slow 为 36.735/0.982057。
 \begin{center}\includegraphics[width=.43\textwidth]{experiments/full_exps/figures/06_ShakeNDry_features.png}\hfill\includegraphics[width=.52\textwidth]{experiments/full_exps/figures/06_ShakeNDry_0.02_comparison.png}\\\small 左：输入特征曲线；右：2\% 的第 37 帧对照。\end{center}
 \begin{center}\includegraphics[width=.66\textwidth,height=.22\textheight,keepaspectratio]{experiments/full_exps/figures/06_ShakeNDry_0.05_comparison.png}\\\small ShakeNDry：5\% 预算下的同帧对照。\end{center}
 \subsection{Parkrun：相近帧差与不同 AQ}
